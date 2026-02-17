@@ -1,0 +1,8 @@
+[
+  {
+    "threadId": "alisha-job-search-2026-02-17-initial-build",
+    "date": "2026-02-17",
+    "title": "Initial Build – Dashboard with Scraped Data",
+    "context": "Building standalone job search dashboard for Alisha Somerville. Scraping real listings from Indeed, LinkedIn, Glassdoor, BuiltIn, USAJobs, Greenhouse, and company career pages. Dashboard includes fit scoring engine, cover letter generator, and match report."
+  }
+]

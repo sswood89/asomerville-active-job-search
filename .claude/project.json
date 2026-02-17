@@ -1,0 +1,27 @@
+{
+  "id": "alisha-job-search",
+  "name": "Alisha Somerville – Job Search Dashboard",
+  "description": "Standalone job search dashboard for Alisha Somerville (PMP, CSM) targeting Environmental/Sustainability Project Manager roles in Atlanta Metro and Remote. Features fit scoring engine, cover letter generator, match reports, and pre-populated with 30 real current job listings from AECOM, Jacobs, Kimley-Horn, GE Vernova, SOLV Energy, ICF, ERM, EPA, and more.",
+  "status": "in-progress",
+  "techStack": ["HTML", "CSS", "JavaScript"],
+  "pipeline": {
+    "stage": "development",
+    "progress": 70,
+    "phases": [
+      { "name": "planning", "status": "done" },
+      { "name": "design", "status": "done" },
+      { "name": "development", "status": "in-progress" },
+      { "name": "testing", "status": "pending" },
+      { "name": "deployment", "status": "pending" },
+      { "name": "maintenance", "status": "pending" }
+    ]
+  },
+  "currentFocus": "Initial build with scraped job data, scoring, and cover letter generation",
+  "blockers": [],
+  "repository": {
+    "type": "git",
+    "branch": "main"
+  },
+  "createdAt": "2026-02-17",
+  "updatedAt": "2026-02-17"
+}

@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alisha Somerville – Job Search Dashboard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0c1a0c; color: #e0e0e0; }
+
+  .header { background: linear-gradient(135deg, #1a2e1a 0%, #16302e 50%, #0f3d2e 100%); padding: 24px 40px; border-bottom: 2px solid #2ecc71; display: flex; justify-content: space-between; align-items: center; }
+  .header-left h1 { font-size: 26px; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+  .header-left .subtitle { font-size: 13px; color: #a0c0a0; margin-top: 4px; }
+  .header-right { display: flex; gap: 8px; align-items: center; }
+  .icon-btn { background: none; border: 1px solid #2d4d2d; color: #a0c0a0; width: 36px; height: 36px; border-radius: 8px; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+  .icon-btn:hover { border-color: #2ecc71; color: #2ecc71; }
+
+  .candidate-bar { display: flex; gap: 16px; padding: 12px 40px; background: #162016; border-bottom: 1px solid #2d4d2d; flex-wrap: wrap; align-items: center; font-size: 12px; color: #a0c0a0; }
+  .candidate-bar .tag { background: #2ecc7122; color: #2ecc71; padding: 3px 10px; border-radius: 12px; font-weight: 600; font-size: 11px; }
+
+  .stats-bar { display: flex; gap: 24px; padding: 16px 40px; background: #142014; border-bottom: 1px solid #2d4d2d; flex-wrap: wrap; }
+  .stat { display: flex; flex-direction: column; }
+  .stat-value { font-size: 22px; font-weight: 700; color: #2ecc71; }
+  .stat-label { font-size: 11px; color: #71a071; text-transform: uppercase; letter-spacing: 1px; }
+
+  .filters { padding: 12px 40px; background: #111a11; border-bottom: 1px solid #2d4d2d; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .filters label { font-size: 12px; color: #71a071; text-transform: uppercase; letter-spacing: 0.5px; }
+  .filters select, .filters input { background: #1a2e1a; border: 1px solid #2d4d2d; color: #e0e0e0; padding: 6px 12px; border-radius: 6px; font-size: 13px; }
+  .filters select:focus, .filters input:focus { outline: none; border-color: #2ecc71; }
+  .filter-group { display: flex; align-items: center; gap: 6px; }
+  .btn { background: #2ecc71; color: #0c1a0c; border: none; padding: 6px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 600; }
+  .btn:hover { background: #27ae60; }
+  .btn-secondary { background: #2d4d2d; color: #a0c0a0; }
+  .btn-secondary:hover { background: #3d5d3d; color: #fff; }
+  .btn-accent { background: #3498db; color: #fff; }
+  .btn-accent:hover { background: #2980b9; }
+  .btn-danger { background: #e74c3c; color: #fff; }
+  .btn-danger:hover { background: #c0392b; }
+
+  .toolbar { padding: 12px 40px; background: #0c1a0c; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; border-bottom: 1px solid #1e301e; }
+
+  .analytics-panel { padding: 24px 40px; background: #111a11; border-bottom: 1px solid #2d4d2d; display: none; }
+  .analytics-panel.visible { display: block; }
+  .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+  .analytics-card { background: #1a2e1a; border: 1px solid #2d4d2d; border-radius: 10px; padding: 20px; }
+  .analytics-card h3 { font-size: 14px; color: #a0c0a0; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+  .funnel-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .funnel-label { font-size: 12px; color: #a0c0a0; width: 100px; text-align: right; }
+  .funnel-bar { height: 24px; border-radius: 4px; display: flex; align-items: center; padding: 0 8px; font-size: 11px; font-weight: 700; color: #fff; min-width: 30px; transition: width 0.3s; }
+  .analytics-stat { margin-bottom: 12px; }
+  .analytics-stat .label { font-size: 12px; color: #71a071; }
+  .analytics-stat .value { font-size: 24px; font-weight: 700; color: #2ecc71; }
+
+  .tier-section { padding: 24px 40px 8px; }
+  .tier-label { display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .tier-title { font-size: 16px; color: #a0c0a0; margin-left: 12px; }
+
+  .table-wrap { padding: 8px 40px 32px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { background: #1a2e1a; color: #a0c0a0; font-weight: 600; text-transform: uppercase; font-size: 10px; letter-spacing: 1px; padding: 10px 12px; text-align: left; position: sticky; top: 0; border-bottom: 2px solid #2ecc71; cursor: pointer; white-space: nowrap; }
+  thead th:hover { color: #2ecc71; }
+  tbody tr { border-bottom: 1px solid #1e301e; transition: background 0.15s; }
+  tbody tr:hover { background: #1a2e1a; }
+  tbody td { padding: 10px 12px; vertical-align: top; }
+
+  .company { font-weight: 600; color: #fff; }
+  .role-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .salary { font-weight: 600; color: #2ecc71; white-space: nowrap; }
+  .salary-low { color: #f39c12; }
+
+  .location-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+
+  .score-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; padding: 4px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+  .score-high { background: #2ecc7133; color: #2ecc71; }
+  .score-mid { background: #f39c1233; color: #f39c12; }
+  .score-low { background: #e74c3c33; color: #e74c3c; }
+
+  .status-cell { min-width: 120px; }
+  .status-cell select { background: #1a2e1a; border: 1px solid #2d4d2d; color: #e0e0e0; padding: 4px 8px; border-radius: 4px; font-size: 12px; width: 100%; }
+  .date-cell input { background: #1a2e1a; border: 1px solid #2d4d2d; color: #e0e0e0; padding: 4px 8px; border-radius: 4px; font-size: 12px; width: 110px; }
+  .date-cell input.overdue { border-color: #e74c3c; box-shadow: 0 0 4px rgba(231,76,60,0.4); }
+  .notes-cell textarea { background: #1a2e1a; border: 1px solid #2d4d2d; color: #e0e0e0; padding: 4px 8px; border-radius: 4px; font-size: 12px; width: 150px; height: 28px; resize: vertical; }
+
+  .apply-link { color: #3498db; text-decoration: none; font-size: 12px; }
+  .apply-link:hover { color: #2ecc71; text-decoration: underline; }
+
+  .toast { position: fixed; bottom: 80px; right: 24px; background: #2ecc71; color: #0c1a0c; padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity 0.3s; z-index: 200; pointer-events: none; }
+  .toast.show { opacity: 1; }
+
+  /* Modals */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 500; display: flex; align-items: center; justify-content: center; }
+  .modal-overlay.hidden { display: none; }
+  .modal { background: #1a2e1a; border: 1px solid #2d4d2d; border-radius: 12px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; padding: 32px; }
+  .modal h2 { color: #fff; margin-bottom: 8px; }
+  .modal p.desc { color: #71a071; font-size: 14px; margin-bottom: 24px; }
+  .modal label { display: block; font-size: 12px; color: #a0c0a0; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; margin-top: 16px; }
+  .modal input, .modal select, .modal textarea { width: 100%; background: #0c1a0c; border: 1px solid #2d4d2d; color: #e0e0e0; padding: 8px 12px; border-radius: 6px; font-size: 14px; }
+  .modal input:focus, .modal select:focus, .modal textarea:focus { outline: none; border-color: #2ecc71; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 24px; justify-content: flex-end; }
+
+  /* Cover letter modal */
+  .cover-letter-output { background: #0c1a0c; border: 1px solid #2d4d2d; border-radius: 8px; padding: 20px; margin-top: 16px; font-size: 14px; line-height: 1.7; color: #d0e0d0; white-space: pre-wrap; font-family: Georgia, 'Times New Roman', serif; min-height: 200px; }
+  .cover-letter-output p { margin-bottom: 14px; }
+
+  /* Match report */
+  .match-report { background: #0c1a0c; border: 1px solid #2d4d2d; border-radius: 8px; padding: 20px; margin-top: 16px; font-size: 13px; line-height: 1.6; color: #d0e0d0; max-height: 60vh; overflow-y: auto; }
+  .match-item { padding: 12px 0; border-bottom: 1px solid #1e301e; }
+  .match-item:last-child { border-bottom: none; }
+  .match-rank { font-size: 18px; font-weight: 700; color: #2ecc71; margin-right: 8px; }
+  .match-title { font-weight: 600; color: #fff; }
+  .match-company { color: #a0c0a0; }
+  .match-detail { font-size: 12px; color: #71a071; margin-top: 4px; }
+  .match-why { font-size: 12px; color: #8fbf8f; margin-top: 4px; font-style: italic; }
+
+  /* CSV mapping modal */
+  .mapping-table { width: 100%; margin-top: 16px; }
+  .mapping-table th { text-align: left; padding: 6px 8px; font-size: 12px; color: #a0c0a0; }
+  .mapping-table td { padding: 4px 8px; }
+  .mapping-table select { width: 100%; }
+  .csv-preview { background: #0c1a0c; border: 1px solid #2d4d2d; border-radius: 6px; padding: 12px; margin-top: 12px; max-height: 200px; overflow: auto; font-size: 12px; color: #71a071; font-family: monospace; white-space: pre; }
+
+  .print-btn { position: fixed; bottom: 24px; right: 24px; background: #2ecc71; color: #0c1a0c; border: none; padding: 12px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(46,204,113,0.4); z-index: 100; }
+  .print-btn:hover { background: #27ae60; }
+
+  @media print {
+    .filters, .print-btn, .status-cell, .date-cell, .notes-cell, .header-right, .toolbar, .analytics-panel, .toast, .candidate-bar { display: none; }
+    body { background: #fff; color: #000; }
+    .header { background: #1a2e1a; }
+    table { font-size: 10px; }
+    tbody tr { border-bottom: 1px solid #ddd; }
+    thead th { background: #333; color: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>Alisha Somerville – Job Search Dashboard</h1>
+    <div class="subtitle">Environmental & Sustainability Project Management &bull; Atlanta Metro &bull; Remote</div>
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" onclick="showMatchReport()" title="Match Report">&#9733;</button>
+    <button class="icon-btn" onclick="toggleAnalytics()" title="Analytics">&#9776;</button>
+    <button class="icon-btn" onclick="showAddListingModal()" title="Add Listing">+</button>
+  </div>
+</div>
+
+<div class="candidate-bar">
+  <span><strong>Target:</strong> PM / Sustainability / Environmental / Renewable Energy</span>
+  <span class="tag">PMP</span>
+  <span class="tag">CSM</span>
+  <span class="tag">Lean Six Sigma</span>
+  <span><strong>Salary:</strong> $100K–$150K (ideal $125K+)</span>
+  <span><strong>Location:</strong> Atlanta Metro / Remote</span>
+</div>
+
+<div class="stats-bar" id="statsBar"></div>
+
+<div class="filters" id="filtersBar">
+  <div class="filter-group">
+    <label>Role</label>
+    <select id="filterRole" onchange="renderTable()"><option value="">All</option></select>
+  </div>
+  <div class="filter-group">
+    <label>Location</label>
+    <select id="filterLocation" onchange="renderTable()"><option value="">All</option></select>
+  </div>
+  <div class="filter-group">
+    <label>Type</label>
+    <select id="filterType" onchange="renderTable()"><option value="">All</option></select>
+  </div>
+  <div class="filter-group">
+    <label>Status</label>
+    <select id="filterStatus" onchange="renderTable()">
+      <option value="">All</option>
+      <option value="Researching">Researching</option>
+      <option value="Ready">Ready to Apply</option>
+      <option value="Applied">Applied</option>
+      <option value="Phone Screen">Phone Screen</option>
+      <option value="Interview">Interview</option>
+      <option value="Offer">Offer</option>
+      <option value="Accepted">Accepted</option>
+      <option value="Declined">Declined</option>
+      <option value="Pass">Pass</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Min Score</label>
+    <input type="number" id="filterMinScore" min="0" max="100" placeholder="0" style="width:60px;" onchange="renderTable()">
+  </div>
+  <div class="filter-group">
+    <label>Search</label>
+    <input type="text" id="filterSearch" placeholder="Company, title..." oninput="renderTable()" style="width:160px;">
+  </div>
+  <button class="btn btn-secondary" onclick="clearFilters()">Clear</button>
+</div>
+
+<div class="toolbar" id="toolbar">
+  <button class="btn" onclick="showAddListingModal()">+ Add Listing</button>
+  <button class="btn btn-secondary" onclick="triggerCSVImport()">Import CSV</button>
+  <button class="btn btn-secondary" onclick="exportCSV()">Export CSV</button>
+  <button class="btn btn-accent" onclick="showMatchReport()">Match Report</button>
+  <input type="file" id="csvFileInput" accept=".csv" style="display:none" onchange="handleCSVFile(event)">
+</div>
+
+<div class="analytics-panel" id="analyticsPanel">
+  <div class="analytics-grid" id="analyticsGrid"></div>
+</div>
+
+<div id="mainContent"></div>
+
+<button class="print-btn" onclick="window.print()">Print / PDF</button>
+<div class="toast" id="toast">Saved</div>
+
+<!-- Add/Edit Listing Modal -->
+<div class="modal-overlay hidden" id="addListingModal">
+  <div class="modal">
+    <h2 id="addListingTitle">Add Listing</h2>
+    <p class="desc">Add a new job opportunity to track.</p>
+
+    <label>Company</label>
+    <input type="text" id="addCo">
+    <label>Job Title</label>
+    <input type="text" id="addTitle">
+    <label>Role Category</label>
+    <select id="addRole">
+      <option>Environmental Project Manager</option>
+      <option>Sustainability Manager</option>
+      <option>Renewable Energy PM</option>
+      <option>Solar Project Manager</option>
+      <option>Transportation Planning PM</option>
+      <option>Environmental Scientist</option>
+      <option>Program Manager</option>
+      <option>Project Coordinator</option>
+    </select>
+    <label>Company Type</label>
+    <select id="addType">
+      <option>Environmental Consulting</option>
+      <option>Engineering Firm</option>
+      <option>Federal Agency</option>
+      <option>State/Local Government</option>
+      <option>Renewable Energy</option>
+      <option>Solar</option>
+      <option>Corporate</option>
+      <option>Nonprofit</option>
+      <option>Other</option>
+    </select>
+    <label>Location</label>
+    <input type="text" id="addLocation" placeholder="e.g. Atlanta, GA / Remote / Hybrid">
+    <label>Salary Low ($)</label>
+    <input type="number" id="addSLow">
+    <label>Salary High ($)</label>
+    <input type="number" id="addSHigh">
+    <label>Source URL</label>
+    <input type="url" id="addUrl">
+    <label>Description / Notes</label>
+    <textarea id="addDesc" rows="3"></textarea>
+    <label>Tier</label>
+    <select id="addTier">
+      <option value="1">Tier 1 – Apply Immediately</option>
+      <option value="2">Tier 2 – Strong Prospect</option>
+      <option value="3">Tier 3 – Worth Pursuing</option>
+    </select>
+
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('addListingModal')">Cancel</button>
+      <button class="btn" id="addListingBtn" onclick="saveNewListing()">Add Listing</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cover Letter Modal -->
+<div class="modal-overlay hidden" id="coverLetterModal">
+  <div class="modal" style="max-width:800px;">
+    <h2>Cover Letter Generator</h2>
+    <p class="desc" id="clJobTitle">Tailored for: ...</p>
+    <div class="cover-letter-output" id="coverLetterOutput"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('coverLetterModal')">Close</button>
+      <button class="btn" onclick="copyCoverLetter()">Copy to Clipboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- Match Report Modal -->
+<div class="modal-overlay hidden" id="matchReportModal">
+  <div class="modal" style="max-width:800px;">
+    <h2>Job Match Report</h2>
+    <p class="desc">Top matches ranked by fit score for Alisha Somerville's profile</p>
+    <div class="match-report" id="matchReportContent"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('matchReportModal')">Close</button>
+      <button class="btn" onclick="copyMatchReport()">Copy Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV Mapping Modal -->
+<div class="modal-overlay hidden" id="csvModal">
+  <div class="modal">
+    <h2>Map CSV Columns</h2>
+    <p class="desc">Match your CSV columns to the dashboard fields.</p>
+    <div class="csv-preview" id="csvPreview"></div>
+    <table class="mapping-table" id="csvMappingTable">
+      <thead><tr><th>CSV Column</th><th>Maps To</th></tr></thead>
+      <tbody id="csvMappingBody"></tbody>
+    </table>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal('csvModal')">Cancel</button>
+      <button class="btn" onclick="applyCSVMapping()">Import</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =============================================
+// CANDIDATE PROFILE
+// =============================================
+const PROFILE = {
+  name: "Alisha Somerville, PMP, CSM",
+  location: "Atlanta, GA",
+  targetTitles: ["Project Manager","Sustainability Manager","Environmental Scientist","Renewable Energy","Solar","Power","Transportation Planning","Project Coordinator","Program Manager"],
+  salaryMin: 100000,
+  salaryMax: 150000,
+  salaryIdeal: 125000,
+  coreSkills: ["environmental","sustainability","nepa","grants","transportation","renewable","solar","stakeholder","cross-functional","kpi","project management","risk management","change management","data analysis","regulatory compliance","air quality","diesel emissions","process improvement","epa","strategic planning","lean six sigma","scrum","agile","pmp"],
+  highlights: {
+    yearsEPA: "10+ years at EPA Region 4",
+    grantPortfolio8M: "$8M+ Diesel Reduction Act grant portfolio",
+    grantPortfolio12M: "$12M+ voluntary diesel emission reduction grants",
+    performanceImprovement: "20% improvement in project performance metrics",
+    ejReduction: "30% reduction in environmental justice impacts on Kinston Bypass",
+    crossFunctional: "25+ internal and external stakeholder teams managed",
+    events: "10 SEDC annual partner meetings with 100+ attendees"
+  }
+};
+
+// =============================================
+// INITIAL JOB DATA (Real current listings - Feb 2026)
+// =============================================
+const INITIAL_JOBS = [
+  { company:"AECOM", title:"Transportation Project Manager", role:"Transportation Planning PM", type:"Engineering Firm", location:"Atlanta, GA", salaryLow:105000, salaryHigh:140000, url:"https://aecom.com/careers/", desc:"Collaborate with PMs to support GDOT transportation projects including environmental review, NEPA coordination, and stakeholder engagement across the Southeast region.", tier:1 },
+  { company:"AECOM", title:"Environmental Project Manager", role:"Environmental Project Manager", type:"Engineering Firm", location:"Atlanta, GA", salaryLow:100000, salaryHigh:135000, url:"https://aecom.com/careers/", desc:"Lead environmental consulting projects including site assessments, remediation oversight, and regulatory compliance for infrastructure clients in EPA Region 4.", tier:1 },
+  { company:"Jacobs", title:"Senior Environmental Project Manager", role:"Environmental Project Manager", type:"Engineering Firm", location:"Atlanta, GA", salaryLow:110000, salaryHigh:145000, url:"https://www.jacobs.com/careers", desc:"Manage complex environmental projects including NEPA documentation, permitting, and environmental impact assessments for transportation and infrastructure clients.", tier:1 },
+  { company:"GE Vernova", title:"Senior Commercial Proposals Manager", role:"Program Manager", type:"Renewable Energy", location:"Remote, USA", salaryLow:128000, salaryHigh:214000, url:"https://www.gevernova.com/careers", desc:"Lead proposal generation for energy sector contracts, manage commercial processes, and ensure compliance with energy industry objectives. Cross-functional leadership required.", tier:1 },
+  { company:"Ramboll", title:"Pursuit Manager – Environment & Health", role:"Environmental Project Manager", type:"Environmental Consulting", location:"Atlanta, GA", salaryLow:115000, salaryHigh:126000, url:"https://ramboll.com/careers", desc:"Oversee pursuit processes for strategic environmental bids, coach teams on winning approaches, manage projects across environmental and health sectors.", tier:1 },
+  { company:"SOLV Energy", title:"OTS Preconstruction Project Manager", role:"Solar Project Manager", type:"Solar", location:"Remote, USA", salaryLow:110000, salaryHigh:138000, url:"https://www.solvenergy.com/careers/", desc:"Manage utility-scale solar pre-construction: scope development, scheduling, budget management, design coordination, and procurement tracking for renewable energy projects.", tier:1 },
+  { company:"U.S. Dept. of Commerce (EDA)", title:"Environmental Protection Specialist (GS-13)", role:"Environmental Scientist", type:"Federal Agency", location:"Atlanta, GA", salaryLow:108345, salaryHigh:156755, url:"https://www.usajobs.gov/job/843347700", desc:"NEPA compliance, environmental impact assessments, grants oversight, advise planners on environmental considerations. Requires expertise in NEPA, environmental legislation, and grants management.", tier:1 },
+  { company:"ICF", title:"Environmental Program Manager", role:"Program Manager", type:"Environmental Consulting", location:"Remote / Hybrid", salaryLow:105000, salaryHigh:140000, url:"https://careers.icf.com/", desc:"Lead environmental and climate programs supporting federal agency clients. 58% remote/hybrid workforce. Strong focus on sustainability initiatives and stakeholder engagement.", tier:1 },
+  { company:"Stantec", title:"Environmental Project Manager", role:"Environmental Project Manager", type:"Engineering Firm", location:"Atlanta, GA", salaryLow:100000, salaryHigh:130000, url:"https://stantec.jobs/locations/atlanta-ga/jobs/", desc:"Environmental project management for infrastructure and development clients. Recently awarded U.S. Navy CLEAN program with Tetra Tech and APTIM joint venture.", tier:2 },
+  { company:"Kimley-Horn", title:"Senior Project Manager – Environmental", role:"Environmental Project Manager", type:"Engineering Firm", location:"Atlanta, GA (Midtown)", salaryLow:120000, salaryHigh:155000, url:"https://www.kimley-horn.com/careers/", desc:"Lead environmental planning and compliance projects. Senior PM role overseeing multi-disciplinary teams on transportation and land development environmental reviews.", tier:1 },
+  { company:"WSP", title:"Environmental Project Manager", role:"Environmental Project Manager", type:"Engineering Firm", location:"Atlanta, GA", salaryLow:100000, salaryHigh:135000, url:"https://www.wsp.com/en-us/careers/job-opportunities", desc:"Project management for environmental compliance, site assessment, and remediation projects. Cross-functional team leadership and client relationship management.", tier:2 },
+  { company:"ERM", title:"Senior Consultant – Project Management", role:"Environmental Project Manager", type:"Environmental Consulting", location:"Atlanta, GA / Remote", salaryLow:110000, salaryHigh:145000, url:"https://www.erm.com/careers/", desc:"Lead environmental consulting engagements including sustainability strategy, compliance audits, and environmental risk assessments for corporate and government clients.", tier:1 },
+  { company:"City of Decatur", title:"Energy & Sustainability Manager", role:"Sustainability Manager", type:"State/Local Government", location:"Decatur, GA", salaryLow:90000, salaryHigh:120000, url:"https://www.decaturga.com/hr/page/job-openings", desc:"Municipal sustainability leadership. Develop and implement city-wide sustainability initiatives, energy management programs, and community engagement for environmental goals.", tier:2 },
+  { company:"TRC Companies", title:"Environmental Project Manager", role:"Environmental Project Manager", type:"Environmental Consulting", location:"Atlanta, GA", salaryLow:95000, salaryHigh:130000, url:"https://www.trccompanies.com/careers/", desc:"Manage environmental assessment and remediation projects. Lead cross-functional teams, oversee budgets, and ensure regulatory compliance for diverse client portfolio.", tier:2 },
+  { company:"Terracon", title:"Environmental Project Manager", role:"Environmental Project Manager", type:"Environmental Consulting", location:"Atlanta, GA", salaryLow:95000, salaryHigh:125000, url:"https://www.terracon.com/careers/", desc:"Environmental consulting project management including Phase I/II ESAs, remediation, and regulatory compliance. Strong focus on client relationships and team development.", tier:2 },
+  { company:"Arcadis", title:"Environmental Project Manager", role:"Environmental Project Manager", type:"Environmental Consulting", location:"Atlanta, GA", salaryLow:100000, salaryHigh:135000, url:"https://www.arcadis.com/en/careers", desc:"Lead environmental projects across sustainability, resilience, and environmental management. Focus on water, environment, and infrastructure sustainability solutions.", tier:2 },
+  { company:"Google", title:"Program Manager, Supply Chain Sustainability", role:"Sustainability Manager", type:"Corporate", location:"Atlanta, GA", salaryLow:132000, salaryHigh:189000, url:"https://careers.google.com/", desc:"Own sustainability initiatives across Google's supply chain. KPI tracking, stakeholder engagement, supplier environmental compliance, and strategic sustainability program management.", tier:1 },
+  { company:"Apex Companies", title:"Environmental Compliance Program Manager", role:"Program Manager", type:"Environmental Consulting", location:"Remote", salaryLow:100000, salaryHigh:130000, url:"https://job-boards.greenhouse.io/apexcompanies", desc:"Lead environmental compliance programs across multiple sites. Oversee regulatory adherence, conduct compliance reviews, and manage cross-functional environmental initiatives.", tier:2 },
+  { company:"HDR", title:"Senior Environmental Project Manager", role:"Environmental Project Manager", type:"Engineering Firm", location:"Atlanta, GA", salaryLow:105000, salaryHigh:140000, url:"https://www.hdrinc.com/careers", desc:"Lead environmental impact studies, NEPA documentation, and permitting for transportation and water infrastructure projects. Multi-million dollar project oversight.", tier:1 },
+  { company:"Tetra Tech", title:"Environmental Project Manager", role:"Environmental Project Manager", type:"Engineering Firm", location:"Atlanta, GA / Remote", salaryLow:100000, salaryHigh:135000, url:"https://www.tetratech.com/careers/", desc:"Environmental consulting and project management for federal and commercial clients. Focus on environmental remediation, compliance, and sustainability solutions.", tier:2 },
+  { company:"Albireo Energy", title:"Senior Project Manager – Building Energy", role:"Renewable Energy PM", type:"Renewable Energy", location:"Atlanta, GA", salaryLow:130000, salaryHigh:170000, url:"https://www.albireoenergy.com/careers", desc:"Direct building automation and energy management initiatives in data centers and commercial facilities. Supervise teams, manage budgets, maintain industry standards.", tier:1 },
+  { company:"SCS Engineers", title:"Environmental Project Manager", role:"Environmental Project Manager", type:"Environmental Consulting", location:"Atlanta, GA", salaryLow:95000, salaryHigh:125000, url:"https://www.scsengineers.com/careers/", desc:"Environmental project management for solid waste, remediation, and compliance projects. Team leadership and client management in the Southeast region.", tier:3 },
+  { company:"RK&K", title:"Environmental Project Manager", role:"Environmental Project Manager", type:"Engineering Firm", location:"Atlanta, GA", salaryLow:95000, salaryHigh:130000, url:"https://www.rkk.com/careers/", desc:"Lead environmental planning and NEPA compliance for transportation projects in the Southeast. Stakeholder coordination and cross-agency engagement.", tier:2 },
+  { company:"Harbinger", title:"Manager, Upfitting Solutions – Clean Vehicles", role:"Renewable Energy PM", type:"Renewable Energy", location:"Remote / Hybrid", salaryLow:110000, salaryHigh:140000, url:"https://harbinger.com/careers", desc:"Direct vehicle configuration strategy for electric commercial vehicles. Support sales, enhance processes, manage customer satisfaction for EV fleet solutions.", tier:2 },
+  { company:"EPA Region 4 (USAJobs)", title:"Management and Program Analyst (GS-13)", role:"Program Manager", type:"Federal Agency", location:"Atlanta, GA", salaryLow:109278, salaryHigh:142065, url:"https://epa.usajobs.gov/", desc:"Project management and coordination within EPA Region 4 Southeast Sunbelt Region. Program analysis, cross-functional initiative oversight, and interagency coordination.", tier:1 },
+  { company:"Blew & Associates", title:"Environmental Project Manager", role:"Environmental Project Manager", type:"Environmental Consulting", location:"Atlanta, GA", salaryLow:90000, salaryHigh:120000, url:"https://www.blewengineers.com/careers", desc:"Environmental site assessment and remediation project management. Regulatory compliance, client management, and team leadership for environmental consulting projects.", tier:3 },
+  { company:"Sierra Piedmont", title:"Senior Environmental Project Manager", role:"Environmental Project Manager", type:"Environmental Consulting", location:"Atlanta, GA", salaryLow:95000, salaryHigh:130000, url:"https://www.sierrapiedmont.com/", desc:"Lead environmental engineering and geological consulting projects. Phase I/II ESAs, remediation, and environmental due diligence across the Southeast.", tier:3 },
+  { company:"S&ME", title:"Environmental Project Manager", role:"Environmental Project Manager", type:"Environmental Consulting", location:"Atlanta, GA", salaryLow:95000, salaryHigh:128000, url:"https://www.smeinc.com/careers/", desc:"Environmental services project management including site characterization, remediation, and compliance. Multi-disciplinary team coordination and client engagement.", tier:3 },
+  { company:"Giga Energy", title:"Design Project Manager – Energy", role:"Renewable Energy PM", type:"Renewable Energy", location:"Remote, USA", salaryLow:100000, salaryHigh:140000, url:"https://builtin.com/jobs/atlanta/project-management/energy", desc:"Oversee design operations for energy infrastructure. Manage interdisciplinary teams, ensure schedules and regulatory approvals align. Remote position.", tier:2 },
+  { company:"Colonial Pipeline", title:"Project Estimation Manager", role:"Program Manager", type:"Corporate", location:"Atlanta, GA", salaryLow:110000, salaryHigh:145000, url:"https://www.colpipe.com/careers", desc:"Lead estimating operations for energy infrastructure expansion. Maintain cost data, advise project teams, and oversee capital project estimation processes.", tier:2 }
+];
+
+// =============================================
+// STATE
+// =============================================
+let listings = [];
+let tracking = {}; // { idx: { status, appliedDate, followUpDate, interviewDate, notes } }
+let sortCol = null;
+let sortDir = 'asc';
+let editingIdx = null;
+let csvRawData = null;
+let csvHeaders = [];
+
+const STORAGE_KEY = 'alishaJobSearch';
+const PIPELINE_STAGES = ["Researching","Ready","Applied","Phone Screen","Interview","Offer","Accepted","Declined","Pass"];
+const TIER_CONFIG = [
+  { label:"Tier 1", subtitle:"Apply Immediately", color:"#2ecc71" },
+  { label:"Tier 2", subtitle:"Strong Prospects", color:"#f39c12" },
+  { label:"Tier 3", subtitle:"Worth Pursuing", color:"#3498db" }
+];
+
+// =============================================
+// FIT SCORING ENGINE
+// =============================================
+function scoreJob(job) {
+  let score = 0;
+
+  // Title match (0-30 points)
+  const titleLower = (job.title + ' ' + job.role).toLowerCase();
+  let titleHits = 0;
+  PROFILE.targetTitles.forEach(t => {
+    if (titleLower.includes(t.toLowerCase())) titleHits++;
+  });
+  score += Math.min(30, titleHits * 10);
+
+  // Location fit (0-20 points)
+  const loc = (job.location || '').toLowerCase();
+  if (loc.includes('atlanta') || loc.includes('decatur')) score += 20;
+  else if (loc.includes('remote')) score += 18;
+  else if (loc.includes('hybrid')) score += 15;
+  else if (loc.includes('georgia') || loc.includes(' ga')) score += 12;
+  else score += 5;
+
+  // Salary fit (0-25 points)
+  const midSalary = (job.salaryLow + job.salaryHigh) / 2;
+  if (midSalary >= PROFILE.salaryIdeal) score += 25;
+  else if (midSalary >= PROFILE.salaryMin) {
+    score += 15 + Math.round(10 * (midSalary - PROFILE.salaryMin) / (PROFILE.salaryIdeal - PROFILE.salaryMin));
+  } else if (job.salaryHigh >= PROFILE.salaryMin) {
+    score += 10;
+  }
+
+  // Keyword overlap in description (0-25 points)
+  const descLower = (job.desc || '').toLowerCase();
+  let kwHits = 0;
+  PROFILE.coreSkills.forEach(kw => {
+    if (descLower.includes(kw)) kwHits++;
+  });
+  score += Math.min(25, Math.round(kwHits * 2.5));
+
+  return Math.min(100, score);
+}
+
+// =============================================
+// COVER LETTER GENERATOR
+// =============================================
+function generateCoverLetter(job) {
+  const score = scoreJob(job);
+  const salaryMid = Math.round((job.salaryLow + job.salaryHigh) / 2 / 1000);
+  const descLower = (job.desc || '').toLowerCase();
+
+  // Determine which highlights to emphasize based on job description
+  let para2 = '';
+  let para3 = '';
+
+  if (descLower.includes('nepa') || descLower.includes('environmental impact') || descLower.includes('environmental review')) {
+    para2 = `In my current role as Physical Scientist at EPA Region 4, I lead end-to-end project management for cross-functional environmental initiatives, ensuring alignment with organizational goals and regulatory requirements. I have developed and implemented data analysis frameworks to streamline compliance with environmental regulations, including NEPA documentation and environmental impact assessments. My expertise in conducting comprehensive reviews of environmental documents and synthesizing complex analyses into actionable insights for organizational leaders directly aligns with the requirements of this position.`;
+  } else if (descLower.includes('grant') || descLower.includes('budget') || descLower.includes('fund')) {
+    para2 = `In my current role at EPA Region 4, I have successfully managed multi-million-dollar environmental grant portfolios, including ${PROFILE.highlights.grantPortfolio8M} and oversight of ${PROFILE.highlights.grantPortfolio12M}. My experience spans program oversight for interagency budgets, ensuring successful grant agreement completion, effective fund distribution, and collaboration across internal and external teams. I bring a proven ability to manage complex fiscal responsibilities while driving measurable environmental outcomes.`;
+  } else if (descLower.includes('sustainab') || descLower.includes('climate') || descLower.includes('renewable') || descLower.includes('solar') || descLower.includes('energy')) {
+    para2 = `With ${PROFILE.highlights.yearsEPA} in Atlanta, I have led cross-functional environmental initiatives that delivered measurable sustainability outcomes. I managed strategic investments in environmental sustainability through ${PROFILE.highlights.grantPortfolio12M}, and I have driven adoption and change management efforts that resulted in a ${PROFILE.highlights.performanceImprovement}. My background in environmental science, combined with my PMP and Lean Six Sigma certifications, positions me to bring both technical rigor and operational excellence to sustainability program management.`;
+  } else if (descLower.includes('transport') || descLower.includes('infrastructure') || descLower.includes('construction')) {
+    para2 = `As Lead Project Manager for the Kinston Bypass Project at EPA Region 4, I successfully redefined the project scope and reduced environmental justice impacts by 30% through rigorous data-driven analysis and stakeholder engagement. This experience, combined with my oversight of environmental compliance reviews on major infrastructure projects—including the Cincinnati/Northern Kentucky International Airport, Fort Gordon Visitor Center, and the Downtown Atlanta Streetcar Project—demonstrates my ability to balance transportation and infrastructure goals with environmental and community considerations.`;
+  } else {
+    para2 = `In my current role at EPA Region 4, I lead end-to-end project management for 5+ cross-functional initiatives, aligning with senior stakeholders to deliver solutions that improve environmental outcomes. I have achieved a ${PROFILE.highlights.performanceImprovement} by monitoring KPIs, optimizing workflows, and applying advanced project management methodologies. My experience managing ${PROFILE.highlights.grantPortfolio8M} and overseeing ${PROFILE.highlights.grantPortfolio12M} demonstrates my ability to drive results at scale while maintaining rigorous compliance standards.`;
+  }
+
+  // Third paragraph - always include cross-functional + EJ impact
+  if (descLower.includes('stakeholder') || descLower.includes('cross-functional') || descLower.includes('partner')) {
+    para3 = `I am particularly drawn to this role because of its emphasis on stakeholder engagement and cross-functional collaboration. Throughout my career, I have built and maintained strategic partnerships with State and Federal agencies, managed stakeholder engagement across ${PROFILE.highlights.crossFunctional}, and led large-scale partner events including ${PROFILE.highlights.events}. My Certified Scrum Master and Lean Six Sigma Green Belt credentials further underscore my commitment to collaborative, data-driven project delivery.`;
+  } else {
+    para3 = `Beyond my technical qualifications, I bring strong capabilities in stakeholder management, having coordinated across ${PROFILE.highlights.crossFunctional} on diesel emission reduction initiatives. As Lead Project Manager for the Kinston Bypass Project, I achieved a ${PROFILE.highlights.ejReduction} through rigorous analysis and stakeholder buy-in—demonstrating my ability to balance organizational goals with community impact. My PMP, Certified Scrum Master, and Lean Six Sigma Green Belt certifications reflect my commitment to continuous improvement and structured project delivery.`;
+  }
+
+  return `Dear Hiring Manager,
+
+I am writing to express my strong interest in the ${job.title} position at ${job.company}. With over ten years of experience leading complex environmental and project management initiatives for EPA Region 4 in Atlanta, I bring a proven record of delivering data-driven solutions that improve environmental outcomes, operational efficiency, and community wellbeing.
+
+${para2}
+
+${para3}
+
+I am excited about the opportunity to bring my experience in environmental project management, regulatory compliance, and cross-functional leadership to ${job.company}. I would welcome the chance to discuss how my background in managing large-scale environmental programs and delivering measurable results can contribute to your team's success.
+
+Thank you for your consideration. I look forward to the opportunity to speak with you.
+
+Sincerely,
+Alisha Somerville, PMP, CSM
+Atlanta, GA | (404) 562-9025 | Asomerville05@gmail.com`;
+}
+
+// =============================================
+// MATCH REPORT GENERATOR
+// =============================================
+function generateMatchReport() {
+  const scored = listings.map((j, i) => ({ ...j, idx: i, score: scoreJob(j) }));
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, 20);
+}
+
+function getMatchJustification(job) {
+  const d = (job.desc || '').toLowerCase();
+  if (d.includes('nepa') || d.includes('environmental impact'))
+    return `Directly aligns with Alisha's EPA Region 4 experience in NEPA compliance, environmental review, and cross-agency coordination.`;
+  if (d.includes('grant') || d.includes('budget'))
+    return `Maps well to Alisha's management of $8M+ and $12M+ environmental grant portfolios and fiscal oversight experience.`;
+  if (d.includes('transport') || d.includes('infrastructure'))
+    return `Reflects Alisha's transportation work including the Kinston Bypass Project where she reduced environmental justice impacts by 30%.`;
+  if (d.includes('sustainab') || d.includes('climate'))
+    return `Aligns with Alisha's sustainability track record including 20% improvement in project performance metrics and strategic environmental investments.`;
+  if (d.includes('renewable') || d.includes('solar') || d.includes('energy'))
+    return `Leverages Alisha's environmental program management experience and cross-functional leadership for energy sector transition.`;
+  if (d.includes('stakeholder') || d.includes('cross-functional'))
+    return `Strong match for Alisha's proven stakeholder management across 25+ teams and data-driven project delivery approach.`;
+  return `Aligns with Alisha's 10+ years of environmental PM experience, PMP/CSM credentials, and EPA Region 4 leadership background.`;
+}
+
+// =============================================
+// PERSISTENCE
+// =============================================
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ listings, tracking }));
+  showToast('Saved');
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try {
+      const state = JSON.parse(raw);
+      listings = state.listings || [];
+      tracking = state.tracking || {};
+      return listings.length > 0;
+    } catch { return false; }
+  }
+  return false;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg || 'Saved';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1500);
+}
+
+// =============================================
+// INITIALIZATION
+// =============================================
+function init() {
+  if (!loadState()) {
+    listings = INITIAL_JOBS.map(j => ({ ...j }));
+    tracking = {};
+    listings.forEach((_, i) => {
+      tracking[i] = { status: 'Researching', appliedDate: '', followUpDate: '', interviewDate: '', notes: '' };
+    });
+    saveState();
+  }
+  renderAll();
+}
+
+// =============================================
+// RENDERING
+// =============================================
+function renderAll() {
+  renderStats();
+  renderFilters();
+  renderTable();
+}
+
+function renderStats() {
+  const total = listings.length;
+  let applied = 0, interviewing = 0, offers = 0, avgScore = 0;
+  listings.forEach((j, i) => {
+    const t = tracking[i] || {};
+    if (['Applied','Phone Screen','Interview','Offer','Accepted'].includes(t.status)) applied++;
+    if (['Phone Screen','Interview'].includes(t.status)) interviewing++;
+    if (['Offer','Accepted'].includes(t.status)) offers++;
+    avgScore += scoreJob(j);
+  });
+  avgScore = total > 0 ? Math.round(avgScore / total) : 0;
+  const tier1 = listings.filter(j => j.tier === 1).length;
+
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat"><div class="stat-value">${total}</div><div class="stat-label">Total Listings</div></div>
+    <div class="stat"><div class="stat-value">${tier1}</div><div class="stat-label">Tier 1</div></div>
+    <div class="stat"><div class="stat-value">${applied}</div><div class="stat-label">Applied</div></div>
+    <div class="stat"><div class="stat-value">${interviewing}</div><div class="stat-label">Interviewing</div></div>
+    <div class="stat"><div class="stat-value">${offers}</div><div class="stat-label">Offers</div></div>
+    <div class="stat"><div class="stat-value">${avgScore}</div><div class="stat-label">Avg Fit Score</div></div>
+  `;
+}
+
+function renderFilters() {
+  const roles = [...new Set(listings.map(j => j.role))].sort();
+  const locations = [...new Set(listings.map(j => j.location))].sort();
+  const types = [...new Set(listings.map(j => j.type))].sort();
+
+  populateFilter('filterRole', roles);
+  populateFilter('filterLocation', locations);
+  populateFilter('filterType', types);
+}
+
+function populateFilter(id, options) {
+  const sel = document.getElementById(id);
+  const current = sel.value;
+  sel.innerHTML = '<option value="">All</option>';
+  options.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o;
+    opt.textContent = o;
+    if (o === current) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+function clearFilters() {
+  document.getElementById('filterRole').value = '';
+  document.getElementById('filterLocation').value = '';
+  document.getElementById('filterType').value = '';
+  document.getElementById('filterStatus').value = '';
+  document.getElementById('filterMinScore').value = '';
+  document.getElementById('filterSearch').value = '';
+  renderTable();
+}
+
+function getFilteredListings() {
+  const role = document.getElementById('filterRole').value;
+  const location = document.getElementById('filterLocation').value;
+  const type = document.getElementById('filterType').value;
+  const status = document.getElementById('filterStatus').value;
+  const minScore = parseInt(document.getElementById('filterMinScore').value) || 0;
+  const search = document.getElementById('filterSearch').value.toLowerCase();
+
+  return listings.map((j, i) => ({ ...j, _idx: i, _score: scoreJob(j), _track: tracking[i] || {} }))
+    .filter(j => {
+      if (role && j.role !== role) return false;
+      if (location && j.location !== location) return false;
+      if (type && j.type !== type) return false;
+      if (status && (j._track.status || 'Researching') !== status) return false;
+      if (j._score < minScore) return false;
+      if (search && !(j.company.toLowerCase().includes(search) || j.title.toLowerCase().includes(search) || j.desc.toLowerCase().includes(search))) return false;
+      return true;
+    });
+}
+
+function renderTable() {
+  const filtered = getFilteredListings();
+
+  // Sort
+  if (sortCol) {
+    filtered.sort((a, b) => {
+      let va, vb;
+      switch (sortCol) {
+        case 'score': va = a._score; vb = b._score; break;
+        case 'company': va = a.company; vb = b.company; break;
+        case 'title': va = a.title; vb = b.title; break;
+        case 'salary': va = a.salaryLow; vb = b.salaryLow; break;
+        case 'tier': va = a.tier; vb = b.tier; break;
+        case 'status': va = a._track.status || ''; vb = b._track.status || ''; break;
+        default: va = a._score; vb = b._score;
+      }
+      if (typeof va === 'string') {
+        return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+      }
+      return sortDir === 'asc' ? va - vb : vb - va;
+    });
+  } else {
+    // Default: sort by tier then score desc
+    filtered.sort((a, b) => a.tier !== b.tier ? a.tier - b.tier : b._score - a._score);
+  }
+
+  // Group by tier
+  const tiers = {};
+  filtered.forEach(j => {
+    const t = j.tier || 3;
+    if (!tiers[t]) tiers[t] = [];
+    tiers[t].push(j);
+  });
+
+  let html = '';
+  [1, 2, 3].forEach(tierNum => {
+    const jobs = tiers[tierNum];
+    if (!jobs || jobs.length === 0) return;
+    const tc = TIER_CONFIG[tierNum - 1];
+
+    html += `<div class="tier-section">
+      <span class="tier-label" style="background:${tc.color}22;color:${tc.color}">${tc.label}</span>
+      <span class="tier-title">${tc.subtitle} (${jobs.length})</span>
+    </div>
+    <div class="table-wrap">
+    <table>
+    <thead><tr>
+      <th onclick="setSort('score')">Fit &#9650;&#9660;</th>
+      <th onclick="setSort('company')">Company</th>
+      <th onclick="setSort('title')">Title</th>
+      <th>Role</th>
+      <th>Location</th>
+      <th onclick="setSort('salary')">Salary</th>
+      <th>Type</th>
+      <th class="status-cell">Status</th>
+      <th class="date-cell">Applied</th>
+      <th class="date-cell">Follow Up</th>
+      <th class="notes-cell">Notes</th>
+      <th>Actions</th>
+    </tr></thead>
+    <tbody>`;
+
+    jobs.forEach(j => {
+      const i = j._idx;
+      const s = j._score;
+      const t = j._track;
+      const scoreClass = s >= 80 ? 'score-high' : s >= 60 ? 'score-mid' : 'score-low';
+      const salaryClass = j.salaryHigh >= PROFILE.salaryIdeal ? 'salary' : 'salary salary-low';
+      const locColor = getLocationColor(j.location);
+      const roleColor = getRoleColor(j.role);
+      const statusVal = t.status || 'Researching';
+      const overdueClass = t.followUpDate && new Date(t.followUpDate) < new Date() && !['Offer','Accepted','Declined','Pass'].includes(statusVal) ? 'overdue' : '';
+
+      html += `<tr>
+        <td><span class="score-badge ${scoreClass}">${s}</span></td>
+        <td><span class="company">${j.company}</span></td>
+        <td>${j.url ? '<a href="'+j.url+'" target="_blank" class="apply-link">' + j.title + '</a>' : j.title}</td>
+        <td><span class="role-tag" style="background:${roleColor}22;color:${roleColor}">${j.role}</span></td>
+        <td><span class="location-tag" style="background:${locColor}22;color:${locColor}">${j.location}</span></td>
+        <td class="${salaryClass}">$${Math.round(j.salaryLow/1000)}K–$${Math.round(j.salaryHigh/1000)}K</td>
+        <td style="font-size:12px;color:#a0c0a0;">${j.type}</td>
+        <td class="status-cell"><select onchange="updateTracking(${i},'status',this.value)">${PIPELINE_STAGES.map(st => '<option'+(st===statusVal?' selected':'')+'>'+st+'</option>').join('')}</select></td>
+        <td class="date-cell"><input type="date" value="${t.appliedDate||''}" onchange="updateTracking(${i},'appliedDate',this.value)"></td>
+        <td class="date-cell"><input type="date" value="${t.followUpDate||''}" class="${overdueClass}" onchange="updateTracking(${i},'followUpDate',this.value)"></td>
+        <td class="notes-cell"><textarea onchange="updateTracking(${i},'notes',this.value)">${t.notes||''}</textarea></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-accent" style="padding:3px 8px;font-size:11px;" onclick="showCoverLetter(${i})" title="Generate Cover Letter">CL</button>
+          <button class="btn btn-secondary" style="padding:3px 8px;font-size:11px;" onclick="editListing(${i})" title="Edit">&#9998;</button>
+          <button class="btn btn-danger" style="padding:3px 6px;font-size:11px;" onclick="deleteListing(${i})" title="Delete">&times;</button>
+        </td>
+      </tr>`;
+    });
+
+    html += '</tbody></table></div>';
+  });
+
+  if (filtered.length === 0) {
+    html = '<div style="text-align:center;padding:60px;color:#71a071;"><h2>No listings match your filters</h2><p>Try adjusting the filters above or add new listings.</p></div>';
+  }
+
+  document.getElementById('mainContent').innerHTML = html;
+  renderStats();
+}
+
+function getRoleColor(role) {
+  const colors = {
+    "Environmental Project Manager": "#2ecc71",
+    "Sustainability Manager": "#1abc9c",
+    "Renewable Energy PM": "#f39c12",
+    "Solar Project Manager": "#f1c40f",
+    "Transportation Planning PM": "#3498db",
+    "Environmental Scientist": "#9b59b6",
+    "Program Manager": "#e67e22",
+    "Project Coordinator": "#a0aec0"
+  };
+  return colors[role] || "#a0aec0";
+}
+
+function getLocationColor(loc) {
+  if (!loc) return "#a0c0a0";
+  const l = loc.toLowerCase();
+  if (l.includes('atlanta') || l.includes('decatur')) return "#2ecc71";
+  if (l.includes('remote')) return "#3498db";
+  if (l.includes('hybrid')) return "#f39c12";
+  return "#a0c0a0";
+}
+
+// =============================================
+// SORTING
+// =============================================
+function setSort(col) {
+  if (sortCol === col) {
+    sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+  } else {
+    sortCol = col;
+    sortDir = col === 'score' ? 'desc' : 'asc';
+  }
+  renderTable();
+}
+
+// =============================================
+// TRACKING
+// =============================================
+function updateTracking(idx, field, value) {
+  if (!tracking[idx]) tracking[idx] = { status:'Researching', appliedDate:'', followUpDate:'', interviewDate:'', notes:'' };
+  tracking[idx][field] = value;
+  if (field === 'status' && value === 'Applied' && !tracking[idx].appliedDate) {
+    tracking[idx].appliedDate = new Date().toISOString().slice(0, 10);
+  }
+  saveState();
+  renderTable();
+}
+
+// =============================================
+// ADD / EDIT / DELETE LISTINGS
+// =============================================
+function showAddListingModal() {
+  editingIdx = null;
+  document.getElementById('addListingTitle').textContent = 'Add Listing';
+  document.getElementById('addListingBtn').textContent = 'Add Listing';
+  document.getElementById('addCo').value = '';
+  document.getElementById('addTitle').value = '';
+  document.getElementById('addLocation').value = '';
+  document.getElementById('addSLow').value = '';
+  document.getElementById('addSHigh').value = '';
+  document.getElementById('addUrl').value = '';
+  document.getElementById('addDesc').value = '';
+  document.getElementById('addTier').value = '2';
+  document.getElementById('addListingModal').classList.remove('hidden');
+}
+
+function editListing(idx) {
+  editingIdx = idx;
+  const j = listings[idx];
+  document.getElementById('addListingTitle').textContent = 'Edit Listing';
+  document.getElementById('addListingBtn').textContent = 'Save Changes';
+  document.getElementById('addCo').value = j.company || '';
+  document.getElementById('addTitle').value = j.title || '';
+  document.getElementById('addRole').value = j.role || 'Environmental Project Manager';
+  document.getElementById('addType').value = j.type || 'Environmental Consulting';
+  document.getElementById('addLocation').value = j.location || '';
+  document.getElementById('addSLow').value = j.salaryLow || '';
+  document.getElementById('addSHigh').value = j.salaryHigh || '';
+  document.getElementById('addUrl').value = j.url || '';
+  document.getElementById('addDesc').value = j.desc || '';
+  document.getElementById('addTier').value = j.tier || 2;
+  document.getElementById('addListingModal').classList.remove('hidden');
+}
+
+function saveNewListing() {
+  const job = {
+    company: document.getElementById('addCo').value.trim(),
+    title: document.getElementById('addTitle').value.trim(),
+    role: document.getElementById('addRole').value,
+    type: document.getElementById('addType').value,
+    location: document.getElementById('addLocation').value.trim(),
+    salaryLow: parseInt(document.getElementById('addSLow').value) || 0,
+    salaryHigh: parseInt(document.getElementById('addSHigh').value) || 0,
+    url: document.getElementById('addUrl').value.trim(),
+    desc: document.getElementById('addDesc').value.trim(),
+    tier: parseInt(document.getElementById('addTier').value) || 2
+  };
+  if (!job.company || !job.title) { alert('Company and Title are required.'); return; }
+
+  if (editingIdx !== null) {
+    listings[editingIdx] = job;
+  } else {
+    listings.push(job);
+    tracking[listings.length - 1] = { status:'Researching', appliedDate:'', followUpDate:'', interviewDate:'', notes:'' };
+  }
+
+  closeModal('addListingModal');
+  saveState();
+  renderAll();
+}
+
+function deleteListing(idx) {
+  if (!confirm('Delete ' + listings[idx].company + ' – ' + listings[idx].title + '?')) return;
+  listings.splice(idx, 1);
+  // Rebuild tracking indexes
+  const newTracking = {};
+  listings.forEach((_, i) => {
+    if (i < idx) newTracking[i] = tracking[i] || {};
+    else newTracking[i] = tracking[i + 1] || {};
+  });
+  tracking = newTracking;
+  saveState();
+  renderAll();
+}
+
+// =============================================
+// COVER LETTER MODAL
+// =============================================
+function showCoverLetter(idx) {
+  const job = listings[idx];
+  const letter = generateCoverLetter(job);
+  document.getElementById('clJobTitle').textContent = `Tailored for: ${job.title} at ${job.company} (Fit Score: ${scoreJob(job)}/100)`;
+  document.getElementById('coverLetterOutput').textContent = letter;
+  document.getElementById('coverLetterModal').classList.remove('hidden');
+}
+
+function copyCoverLetter() {
+  const text = document.getElementById('coverLetterOutput').textContent;
+  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard'));
+}
+
+// =============================================
+// MATCH REPORT MODAL
+// =============================================
+function showMatchReport() {
+  const matches = generateMatchReport();
+  let html = `<div style="margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #2d4d2d;">
+    <strong style="color:#fff;">Job Match Report – Environmental & Sustainability PM Roles</strong><br>
+    <span style="font-size:12px;">Candidate: ${PROFILE.name} – ${PROFILE.location}<br>
+    Target: $${PROFILE.salaryMin/1000}K–$${PROFILE.salaryMax/1000}K, Atlanta Metro / Remote<br>
+    Generated: ${new Date().toLocaleDateString()}</span>
+  </div>`;
+
+  matches.forEach((j, rank) => {
+    const scoreClass = j.score >= 80 ? 'score-high' : j.score >= 60 ? 'score-mid' : 'score-low';
+    html += `<div class="match-item">
+      <span class="match-rank">#${rank + 1}</span>
+      <span class="match-title">${j.title}</span> – <span class="match-company">${j.company}</span>
+      <span class="score-badge ${scoreClass}" style="margin-left:8px;">${j.score}/100</span>
+      <div class="match-detail">${j.location} | $${Math.round(j.salaryLow/1000)}K–$${Math.round(j.salaryHigh/1000)}K | ${j.type}</div>
+      <div class="match-why">${getMatchJustification(j)}</div>
+    </div>`;
+  });
+
+  document.getElementById('matchReportContent').innerHTML = html;
+  document.getElementById('matchReportModal').classList.remove('hidden');
+}
+
+function copyMatchReport() {
+  const matches = generateMatchReport();
+  let text = `JOB MATCH REPORT – Environmental & Sustainability PM Roles\n`;
+  text += `Candidate: ${PROFILE.name} – ${PROFILE.location}\n`;
+  text += `Target: $${PROFILE.salaryMin/1000}K–$${PROFILE.salaryMax/1000}K | Atlanta Metro / Remote\n`;
+  text += `Generated: ${new Date().toLocaleDateString()}\n\n`;
+
+  matches.forEach((j, rank) => {
+    text += `${rank + 1}. ${j.title} – ${j.company} (Score: ${j.score}/100)\n`;
+    text += `   ${j.location} | $${Math.round(j.salaryLow/1000)}K–$${Math.round(j.salaryHigh/1000)}K | ${j.type}\n`;
+    text += `   Why: ${getMatchJustification(j)}\n\n`;
+  });
+
+  navigator.clipboard.writeText(text).then(() => showToast('Report copied'));
+}
+
+// =============================================
+// ANALYTICS
+// =============================================
+function toggleAnalytics() {
+  const panel = document.getElementById('analyticsPanel');
+  panel.classList.toggle('visible');
+  if (panel.classList.contains('visible')) renderAnalytics();
+}
+
+function renderAnalytics() {
+  const total = listings.length;
+  const statusCounts = {};
+  PIPELINE_STAGES.forEach(s => statusCounts[s] = 0);
+  listings.forEach((_, i) => {
+    const s = (tracking[i] || {}).status || 'Researching';
+    statusCounts[s] = (statusCounts[s] || 0) + 1;
+  });
+
+  const scores = listings.map(j => scoreJob(j));
+  const avgScore = Math.round(scores.reduce((a, b) => a + b, 0) / total);
+  const highScores = scores.filter(s => s >= 80).length;
+
+  const salaries = listings.map(j => (j.salaryLow + j.salaryHigh) / 2);
+  const avgSalary = Math.round(salaries.reduce((a, b) => a + b, 0) / total / 1000);
+  const meetsIdeal = listings.filter(j => (j.salaryLow + j.salaryHigh) / 2 >= PROFILE.salaryIdeal).length;
+
+  const appliedCount = ['Applied','Phone Screen','Interview','Offer','Accepted'].reduce((n, s) => n + (statusCounts[s] || 0), 0);
+  const responseRate = appliedCount > 0 ? Math.round((['Phone Screen','Interview','Offer','Accepted'].reduce((n, s) => n + (statusCounts[s] || 0), 0) / appliedCount) * 100) : 0;
+
+  const funnelColors = ['#a0c0a0','#3498db','#2ecc71','#f39c12','#e67e22','#e74c3c','#2ecc71','#95a5a6','#718096'];
+
+  let html = `
+    <div class="analytics-card">
+      <h3>Pipeline Funnel</h3>
+      ${PIPELINE_STAGES.map((s, i) => {
+        const count = statusCounts[s] || 0;
+        const pct = total > 0 ? Math.max(5, (count / total) * 100) : 0;
+        return `<div class="funnel-row">
+          <div class="funnel-label">${s}</div>
+          <div class="funnel-bar" style="width:${pct}%;background:${funnelColors[i]}">${count}</div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="analytics-card">
+      <h3>Fit Score Distribution</h3>
+      <div class="analytics-stat"><div class="label">Average Fit Score</div><div class="value">${avgScore}/100</div></div>
+      <div class="analytics-stat"><div class="label">High-Fit Jobs (80+)</div><div class="value">${highScores} of ${total}</div></div>
+      <div class="analytics-stat"><div class="label">Response Rate</div><div class="value ${responseRate > 0 ? 'green' : ''}">${responseRate}%</div></div>
+    </div>
+    <div class="analytics-card">
+      <h3>Salary Analysis</h3>
+      <div class="analytics-stat"><div class="label">Average Midpoint Salary</div><div class="value">$${avgSalary}K</div></div>
+      <div class="analytics-stat"><div class="label">Meets $125K+ Ideal</div><div class="value">${meetsIdeal} of ${total}</div></div>
+      <div class="analytics-stat"><div class="label">Tier 1 Listings</div><div class="value">${listings.filter(j => j.tier === 1).length}</div></div>
+    </div>
+  `;
+
+  document.getElementById('analyticsGrid').innerHTML = html;
+}
+
+// =============================================
+// CSV IMPORT / EXPORT
+// =============================================
+function triggerCSVImport() {
+  document.getElementById('csvFileInput').click();
+}
+
+function handleCSVFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    csvRawData = e.target.result;
+    parseAndShowCSVMapping();
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function parseAndShowCSVMapping() {
+  const lines = csvRawData.split('\n').map(l => l.trim()).filter(l => l);
+  if (lines.length < 2) { alert('CSV has no data rows.'); return; }
+  csvHeaders = parseCSVLine(lines[0]);
+  const preview = lines.slice(0, 4).join('\n');
+  document.getElementById('csvPreview').textContent = preview;
+
+  const fields = ['(skip)','company','title','role','type','location','salaryLow','salaryHigh','url','desc','tier'];
+  const body = document.getElementById('csvMappingBody');
+  body.innerHTML = '';
+  csvHeaders.forEach(h => {
+    const tr = document.createElement('tr');
+    const autoMatch = autoMapColumn(h);
+    tr.innerHTML = `<td style="color:#a0c0a0;font-size:13px;">${h}</td>
+      <td><select>${fields.map(f => '<option value="'+f+'"'+(f===autoMatch?' selected':'')+'>'+f+'</option>').join('')}</select></td>`;
+    body.appendChild(tr);
+  });
+  document.getElementById('csvModal').classList.remove('hidden');
+}
+
+function autoMapColumn(header) {
+  const h = header.toLowerCase().replace(/[^a-z]/g, '');
+  if (h.includes('company') || h.includes('venue') || h.includes('org')) return 'company';
+  if (h.includes('jobtitle') || h.includes('title') || h.includes('position')) return 'title';
+  if (h.includes('rolecategory') || h.includes('role')) return 'role';
+  if (h.includes('companytype') || h.includes('type') || h.includes('industry')) return 'type';
+  if (h.includes('location') || h.includes('city') || h.includes('neighborhood')) return 'location';
+  if (h.includes('salarylow') || h.includes('salarymin') || h.includes('minsalary')) return 'salaryLow';
+  if (h.includes('salaryhigh') || h.includes('salarymax') || h.includes('maxsalary')) return 'salaryHigh';
+  if (h.includes('url') || h.includes('link') || h.includes('source') || h.includes('apply')) return 'url';
+  if (h.includes('desc') || h.includes('note') || h.includes('summary')) return 'desc';
+  if (h.includes('tier') || h.includes('priority')) return 'tier';
+  return '(skip)';
+}
+
+function parseCSVLine(line) {
+  const result = [];
+  let current = '';
+  let inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    if (line[i] === '"') { inQuotes = !inQuotes; }
+    else if (line[i] === ',' && !inQuotes) { result.push(current.trim()); current = ''; }
+    else { current += line[i]; }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+function applyCSVMapping() {
+  const rows = csvRawData.split('\n').map(l => l.trim()).filter(l => l);
+  const selects = document.querySelectorAll('#csvMappingBody select');
+  const mapping = {};
+  csvHeaders.forEach((h, i) => { mapping[selects[i].value] = i; });
+
+  for (let r = 1; r < rows.length; r++) {
+    const cols = parseCSVLine(rows[r]);
+    const job = {
+      company: cols[mapping.company] || '',
+      title: cols[mapping.title] || '',
+      role: cols[mapping.role] || 'Environmental Project Manager',
+      type: cols[mapping.type] || 'Other',
+      location: cols[mapping.location] || '',
+      salaryLow: parseInt(cols[mapping.salaryLow]) || 0,
+      salaryHigh: parseInt(cols[mapping.salaryHigh]) || 0,
+      url: cols[mapping.url] || '',
+      desc: cols[mapping.desc] || '',
+      tier: parseInt(cols[mapping.tier]) || 2
+    };
+    if (job.company || job.title) {
+      listings.push(job);
+      tracking[listings.length - 1] = { status:'Researching', appliedDate:'', followUpDate:'', interviewDate:'', notes:'' };
+    }
+  }
+
+  closeModal('csvModal');
+  saveState();
+  renderAll();
+  showToast(`Imported ${rows.length - 1} listings`);
+}
+
+function exportCSV() {
+  const headers = ['Company','Title','Role','Type','Location','Salary Low','Salary High','URL','Description','Tier','Fit Score','Status','Applied Date','Follow Up','Notes'];
+  const rows = listings.map((j, i) => {
+    const t = tracking[i] || {};
+    return [j.company, j.title, j.role, j.type, j.location, j.salaryLow, j.salaryHigh, j.url, '"'+((j.desc||'').replace(/"/g,'""'))+'"', j.tier, scoreJob(j), t.status||'Researching', t.appliedDate||'', t.followUpDate||'', '"'+((t.notes||'').replace(/"/g,'""'))+'"'];
+  });
+  const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Alisha-Somerville-Job-Search-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// =============================================
+// UTILITIES
+// =============================================
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+// =============================================
+// INIT
+// =============================================
+init();
+</script>
+</body>
+</html>
